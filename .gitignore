@@ -32,3 +32,6 @@ videos/
 # OS files
 .DS_Store
 Thumbs.db
+# Frontend dependencies and build files
+node_modules/
+dist/

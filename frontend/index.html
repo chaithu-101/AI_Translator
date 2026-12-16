@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinguaDub — AI Video Translator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">L</span><span>LinguaDub</span></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <a class="nav-item active" href="#"><span>▦</span> Video Translator</a>
+      <a class="nav-item" href="#"><span>◷</span> Recent projects</a>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-icon">✦</div>
+          <strong>Your videos, understood by everyone.</strong>
+          <p>Translate and dub videos into languages around the world.</p>
+        </div>
+        <div class="profile"><div class="avatar">C</div><div><strong>My workspace</strong><small>Personal plan</small></div><span class="dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Video Translator</strong></div>
+        <div class="top-actions"><span class="status-dot"></span><span>AI workspace</span><button class="icon-button" aria-label="Notifications">♧</button></div>
+      </header>
+
+      <section class="intro">
+        <div class="eyebrow">AI-POWERED VIDEO LOCALIZATION</div>
+        <h1>Make every video <span> speak every language.</span></h1>
+        <p>Upload a video, choose a language, and create a translated version with AI-powered dubbing.</p>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="panel upload-panel">
+          <div class="panel-heading">
+            <div><div class="step-label">STEP 01</div><h2>Upload your video</h2></div>
+            <span class="file-type">MP4 · MOV · WEBM</span>
+          </div>
+          <input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/webm" hidden>
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Choose a video file">
+            <div class="upload-icon"><span>↑</span></div>
+            <h3>Drag and drop your video here</h3>
+            <p>or <button id="browseButton" class="text-button" type="button">browse files</button> from your device</p>
+            <small>For this first demo, choose a video stored on your computer.</small>
+          </div>
+          <div id="fileDetails" class="file-details hidden">
+            <div class="file-symbol">▶</div>
+            <div class="file-meta"><strong id="fileName">video.mp4</strong><small id="fileSize">0 MB</small></div>
+            <button id="removeFile" class="remove-button" type="button" aria-label="Remove video">×</button>
+          </div>
+          <div id="previewWrap" class="preview-wrap hidden"><video id="videoPreview" controls></video></div>
+
+          <div class="divider"></div>
+          <div class="panel-heading language-heading">
+            <div><div class="step-label">STEP 02</div><h2>Choose languages</h2></div>
+          </div>
+          <div class="language-row">
+            <label>Original language
+              <select id="sourceLanguage">
+                <option value="auto">Auto-detect language</option>
+                <option value="en" selected>English</option>
+                <option value="te">Telugu</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+              </select>
+            </label>
+            <div class="language-arrow">→</div>
+            <label>Translate into
+              <select id="targetLanguage">
+                <option value="te" selected>Telugu</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+                <option value="kn">Kannada</option>
+                <option value="ml">Malayalam</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="options-box">
+            <div class="option-row"><div><strong>Generate subtitles</strong><small>Create subtitles in the translated language</small></div><label class="switch"><input id="subtitlesToggle" type="checkbox" checked><span></span></label></div>
+            <div class="option-row"><div><strong>AI voice dubbing</strong><small>Replace the original speech with translated audio</small></div><label class="switch"><input id="dubbingToggle" type="checkbox" checked><span></span></label></div>
+          </div>
+          <button id="translateButton" class="primary-button" type="button"><span>✦</span> Start translation <span class="button-arrow">→</span></button>
+          <p class="demo-note">Interface preview only · AI processing will be connected in a later step.</p>
+        </div>
+
+        <div class="right-column">
+          <div class="panel process-panel">
+            <div class="step-label">STEP 03</div>
+            <h2>Your translation</h2>
+            <div id="emptyState" class="empty-state">
+              <div class="empty-art"><div class="art-screen"><span>▶</span><i></i><i></i><i></i></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div></div>
+              <h3>Your project will appear here</h3>
+              <p>Upload a video and select your target language to prepare your translation.</p>
+            </div>
+            <div id="progressState" class="progress-state hidden">
+              <div class="progress-top"><strong id="progressTitle">Preparing demo…</strong><span id="progressPercent">0%</span></div>
+              <div class="progress-track"><div id="progressFill"></div></div>
+              <p id="progressMessage">Checking your selected options</p>
+              <div class="process-steps">
+                <div class="process-step" id="stepUpload"><span>1</span> Video upload</div>
+                <div class="process-step" id="stepSpeech"><span>2</span> Speech recognition</div>
+                <div class="process-step" id="stepTranslate"><span>3</span> Translation & dubbing</div>
+                <div class="process-step" id="stepExport"><span>4</span> Export video</div>
+              </div>
+              <div class="demo-badge">DEMO STATUS — no AI processing yet</div>
+            </div>
+            <div id="completeState" class="complete-state hidden">
+              <div class="complete-icon">✓</div><h3>Demo flow completed</h3>
+              <p>The interface is ready. The real AI pipeline has not been connected yet.</p>
+              <button id="resetDemo" class="secondary-button" type="button">Start another demo</button>
+            </div>
+          </div>
+
+          <div class="tip-card"><div class="tip-icon">✧</div><div><strong>Coming next</strong><p>We'll connect this interface to FastAPI, Faster-Whisper, Gemini translation, and Telugu text-to-speech.</p></div></div>
+        </div>
+      </section>
+      <footer>LinguaDub <span>·</span> AI Video Translator <span class="footer-right">Built as a student project</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

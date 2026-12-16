@@ -1,77 +1,89 @@
-
-from gtts import gTTS
-import os
-import re
-import time
-
-# 1. Read Telugu translation
-with open("output/telugu_translation.txt", "r", encoding="utf-8") as file:
-    telugu_text = file.read().strip()
-
-if not telugu_text:
-    raise ValueError("Telugu translation is empty!")
-
-# 2. Split text into chunks
-def split_text(text, max_chars=2500):
-    sentences = re.split(r'(?<=[.!?।])\s+', text)
-    chunks = []
-    current = ""
-
-    for sentence in sentences:
-        if len(current) + len(sentence) + 1 > max_chars:
-            if current:
-                chunks.append(current)
-            current = sentence
-        else:
-            current += (" " if current else "") + sentence
-
-    if current:
-        chunks.append(current)
-
-    return chunks
+import json
+import asyncio
+from pathlib import Path
+import edge_tts
 
 
-chunks = split_text(telugu_text)
+# Available Telugu voices
+TELUGU_VOICES = {
+    "male": "te-IN-MohanNeural",
+    "female": "te-IN-ShrutiNeural"
+}
 
-os.makedirs("audio/telugu_parts", exist_ok=True)
 
-# 3. Generate audio chunk by chunk
-audio_files = []
+async def generate_segment_audio(text, voice, audio_path):
+    communicate = edge_tts.Communicate(
+        text=text,
+        voice=voice
+    )
 
-for i, chunk in enumerate(chunks, start=1):
+    await communicate.save(str(audio_path))
 
-    print(f"Generating audio {i}/{len(chunks)}...")
 
-    filename = f"audio/telugu_parts/part_{i}.mp3"
+def generate_audio(
+    segments,
+    output_dir="audio",
+    gender="male"
+):
+    """
+    Generate natural Telugu speech using Edge-TTS.
+    """
 
-    if os.path.exists(filename):
-        print(f"Part {i} already exists. Skipping.")
-        audio_files.append(filename)
-        continue
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
-    for attempt in range(3):
-        try:
-            tts = gTTS(text=chunk, lang="te", slow=False)
-            tts.save(filename)
-            audio_files.append(filename)
-            print(f"Part {i} completed!")
-            break
+    if gender not in TELUGU_VOICES:
+        raise ValueError("Gender must be 'male' or 'female'.")
 
-        except Exception as error:
-            print(f"Attempt {attempt + 1} failed: {error}")
+    voice = TELUGU_VOICES[gender]
 
-            if attempt == 2:
-                raise
+    generated_segments = []
 
-            time.sleep(10)
+    for index, segment in enumerate(segments, start=1):
 
-# 4. Combine MP3 files without FFmpeg
-print("\nCombining Telugu audio parts...")
+        text = segment.get("translated_text", "").strip()
 
-with open("audio/telugu_audio.mp3", "wb") as output_file:
-    for filename in audio_files:
-        with open(filename, "rb") as part_file:
-            output_file.write(part_file.read())
+        if not text:
+            print(f"Skipping empty segment {index}")
+            continue
 
-print("All audio parts combined!")
+        audio_filename = f"segment_{index:04d}.mp3"
+        audio_path = output_dir / audio_filename
 
+        print(
+            f"Generating {gender} voice: "
+            f"{index}/{len(segments)}"
+        )
+
+        asyncio.run(
+            generate_segment_audio(
+                text,
+                voice,
+                audio_path
+            )
+        )
+
+        generated_segments.append({
+            "start": segment["start"],
+            "end": segment["end"],
+            "text": text,
+            "audio_file": str(audio_path),
+            "voice": voice
+        })
+
+    manifest_path = output_dir / "audio_segments.json"
+
+    with manifest_path.open("w", encoding="utf-8") as file:
+        json.dump(
+            generated_segments,
+            file,
+            ensure_ascii=False,
+            indent=4
+        )
+
+    print("\nEdge-TTS audio generation completed!")
+    print("Voice:", voice)
+    print("Generated segments:", len(generated_segments))
+    print("Audio folder:", output_dir)
+
+    return generated_segments
